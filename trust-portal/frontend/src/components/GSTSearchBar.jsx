@@ -4,20 +4,25 @@ import { Search, AlertCircle, Loader2 } from 'lucide-react';
 import { isValidGST } from '../data/trustEngine';
 import { businesses } from '../data/dummyData';
 
-const SEARCH_COUNT_KEY = 'gst_search_count';
 const FREE_SEARCH_LIMIT = 1;
+const STORAGE_COUNT_KEY = 'tiq_search_count';
+const STORAGE_USER_KEY  = 'tiq_user';
 
 function isLoggedIn() {
-  return !!localStorage.getItem('user');
+  try {
+    return !!JSON.parse(localStorage.getItem(STORAGE_USER_KEY));
+  } catch {
+    return false;
+  }
 }
 
 function getSearchCount() {
-  return parseInt(localStorage.getItem(SEARCH_COUNT_KEY) || '0', 10);
+  return parseInt(localStorage.getItem(STORAGE_COUNT_KEY) || '0', 10);
 }
 
 function incrementSearchCount() {
   const next = getSearchCount() + 1;
-  localStorage.setItem(SEARCH_COUNT_KEY, String(next));
+  localStorage.setItem(STORAGE_COUNT_KEY, String(next));
   return next;
 }
 
@@ -35,12 +40,15 @@ export default function GSTSearchBar({ large = false, placeholder = 'Enter GST n
     if (!isValidGST(gst)) { setError('Invalid GST format. Expected: 27AADCB2230M1ZP'); return; }
     if (!businesses[gst]) { setError('Business not found. Try: 27AADCB2230M1ZP'); return; }
 
+    // Free search gate: logged-out users get FREE_SEARCH_LIMIT searches
     if (!isLoggedIn()) {
       const count = getSearchCount();
       if (count >= FREE_SEARCH_LIMIT) {
+        // Limit reached — redirect to login
         navigate('/login');
         return;
       }
+      // First free search — increment count then proceed
       incrementSearchCount();
     }
 
@@ -100,14 +108,23 @@ export default function GSTSearchBar({ large = false, placeholder = 'Enter GST n
       )}
 
       <p className="mt-2 text-xs text-slate-400">
-        Try: <button type="button" className="text-brand-700 hover:underline font-mono"
-          onClick={() => { setValue('27AADCB2230M1ZP'); setError(''); }}>27AADCB2230M1ZP</button>
+        Try: <button
+          type="button"
+          className="text-brand-700 hover:underline font-mono"
+          onClick={() => { setValue('27AADCB2230M1ZP'); setError(''); }}
+        >27AADCB2230M1ZP</button>
         {' '}·{' '}
-        <button type="button" className="text-brand-700 hover:underline font-mono"
-          onClick={() => { setValue('29ABCFM9634R1ZF'); setError(''); }}>29ABCFM9634R1ZF</button>
+        <button
+          type="button"
+          className="text-brand-700 hover:underline font-mono"
+          onClick={() => { setValue('29ABCFM9634R1ZF'); setError(''); }}
+        >29ABCFM9634R1ZF</button>
         {' '}·{' '}
-        <button type="button" className="text-brand-700 hover:underline font-mono"
-          onClick={() => { setValue('33AABCT3518Q1ZV'); setError(''); }}>33AABCT3518Q1ZV</button>
+        <button
+          type="button"
+          className="text-brand-700 hover:underline font-mono"
+          onClick={() => { setValue('33AABCT3518Q1ZV'); setError(''); }}
+        >33AABCT3518Q1ZV</button>
       </p>
     </div>
   );

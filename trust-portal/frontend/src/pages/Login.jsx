@@ -1,107 +1,79 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Shield, Loader2, AlertCircle } from 'lucide-react';
+import { Shield, LogIn } from 'lucide-react';
 
 export default function Login() {
+  const navigate = useNavigate();
   const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
   const [error,    setError]    = useState('');
-  const [loading,  setLoading]  = useState(false);
-  const navigate = useNavigate();
 
-  function handleSubmit(e) {
+  function handleLogin(e) {
     e.preventDefault();
-    setError('');
-
     if (!email || !password) {
-      setError('Please enter your email and password.');
+      setError('Please enter email and password.');
       return;
     }
-
-    setLoading(true);
-
-    // Simulate auth — replace with real Firebase auth call
-    setTimeout(() => {
-      setLoading(false);
-      // Accept any non-empty credentials in demo mode
-      localStorage.setItem('user', JSON.stringify({ email }));
-      localStorage.removeItem('gst_search_count'); // reset search count on login
-      navigate('/dashboard');
-    }, 800);
+    // Mark user as logged in and reset free search count
+    localStorage.setItem('tiq_user',         JSON.stringify({ email }));
+    localStorage.setItem('tiq_search_count', '0');
+    navigate('/dashboard');
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-card w-full max-w-md p-8 fade-in">
-
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4">
+      <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-card p-8">
         {/* Logo */}
         <div className="flex items-center gap-2.5 mb-8">
-          <div className="w-9 h-9 bg-brand-800 rounded-lg flex items-center justify-center shadow-sm">
-            <Shield className="w-4.5 h-4.5 text-white" size={18} />
+          <div className="w-8 h-8 bg-brand-800 rounded-lg flex items-center justify-center shadow-sm">
+            <Shield className="w-4 h-4 text-white" />
           </div>
-          <span className="font-semibold text-slate-900 tracking-tight text-lg">
+          <span className="font-semibold text-slate-900 tracking-tight">
             Trust<span className="text-brand-800">IQ</span>
           </span>
         </div>
 
-        <h1 className="text-2xl font-bold text-slate-900 mb-1">Welcome back</h1>
-        <p className="text-sm text-slate-500 mb-7">
-          Sign in to continue unlimited searches.
+        <h1 className="text-xl font-bold text-slate-900 mb-1">Sign in to continue</h1>
+        <p className="text-sm text-slate-500 mb-6">
+          You've used your free search. Sign in for unlimited access.
         </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
-              Email address
-            </label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Email</label>
             <input
               type="email"
               value={email}
               onChange={e => { setEmail(e.target.value); setError(''); }}
               placeholder="you@company.com"
-              className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-800 focus:border-transparent transition-all"
+              className="w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-800 focus:border-transparent"
             />
           </div>
-
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
-              Password
-            </label>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Password</label>
             <input
               type="password"
               value={password}
               onChange={e => { setPassword(e.target.value); setError(''); }}
               placeholder="••••••••"
-              className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-800 focus:border-transparent transition-all"
+              className="w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-800 focus:border-transparent"
             />
           </div>
 
           {error && (
-            <p className="flex items-center gap-1.5 text-xs text-red-600">
-              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-              {error}
-            </p>
+            <p className="text-xs text-red-600">{error}</p>
           )}
 
           <button
             type="submit"
-            disabled={loading}
-            className="w-full bg-brand-800 hover:bg-brand-700 text-white font-medium py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-60 mt-2"
+            className="w-full h-10 bg-brand-800 hover:bg-brand-700 text-white font-medium rounded-lg text-sm flex items-center justify-center gap-2 transition-colors"
           >
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {loading ? 'Signing in…' : 'Sign in'}
+            <LogIn className="w-4 h-4" /> Sign In
           </button>
         </form>
 
         <p className="text-xs text-slate-400 text-center mt-6">
-          Don't have an account?{' '}
-          <Link to="/signup" className="text-brand-800 hover:underline font-medium">
-            Sign up free
-          </Link>
-        </p>
-
-        <p className="text-xs text-slate-300 text-center mt-3">
-          Demo: any email + any password
+          <Link to="/" className="hover:text-brand-800 transition-colors">← Back to home</Link>
         </p>
       </div>
     </div>
